@@ -53,10 +53,10 @@ Biome and Prettier both support code formatting. Enabling both formatters for th
 
 To use both hooks together, assign each tool a distinct responsibility:
 
-| Tool | Responsibility |
-| --- | --- |
-| **Biome** | Linting and code analysis |
-| **Prettier** | Code formatting |
+| Tool         | Responsibility            |
+| ------------ | ------------------------- |
+| **Biome**    | Linting and code analysis |
+| **Prettier** | Code formatting           |
 
 Disable Biome's formatter in your `biome.json` or `biome.jsonc` configuration:
 
