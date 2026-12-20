@@ -5,10 +5,9 @@
 [![pre-commit.ci status](https://results.pre-commit.ci/badge/github/tenedev/pre-commit/main.svg?logo=pre-commit)](https://results.pre-commit.ci/latest/github/tenedev/pre-commit/main)
 [![GitHub Release](https://img.shields.io/github/v/release/tenedev/pre-commit)](https://github.com/tenedev/pre-commit/releases)
 
-## Includes
+A centralized collection of reusable [pre-commit](https://pre-commit.com/) hooks designed to simplify development workflows, automate routine checks, and maintain consistent code quality across projects.
 
-- biome
-- prettier
+Instead of maintaining individual hook configurations in every repository, use a single versioned source for your development tools.
 
 ## Installation
 
@@ -46,13 +45,27 @@
 | `biome`    | Lints and formats project files using Biome.                       |
 | `prettier` | Formats project files using your project's Prettier configuration. |
 
-> [!CAUTION]
-> Do not enable both **Prettier** and **Biome** formatting at the same time.
->
-> If using both hooks, disable Biome’s formatter:
->
-> ```json
-> {
->   "formatter": { "enabled": false }
-> }
-> ```
+## Compatibility
+
+### Biome and Prettier
+
+Biome and Prettier both support code formatting. Enabling both formatters for the same files may result in conflicting formatting rules, unnecessary file changes, and inconsistent output.
+
+To use both hooks together, assign each tool a distinct responsibility:
+
+| Tool         | Responsibility            |
+| ------------ | ------------------------- |
+| **Biome**    | Linting and code analysis |
+| **Prettier** | Code formatting           |
+
+Disable Biome's formatter in your `biome.json` or `biome.jsonc` configuration:
+
+```json
+{
+  "formatter": {
+    "enabled": false
+  }
+}
+```
+
+With this configuration, Biome continues to perform linting and code analysis, while Prettier handles formatting. This prevents both tools from competing to format the same files.
