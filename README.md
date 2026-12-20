@@ -2,7 +2,8 @@
 
 > A shared, versioned pre-commit configuration
 
-[![pre-commit.ci status](https://results.pre-commit.ci/badge/github/teneplaysofficial/pre-commit/main.svg)](https://results.pre-commit.ci/latest/github/teneplaysofficial/pre-commit/main)
+[![pre-commit.ci status](https://results.pre-commit.ci/badge/github/tenedev/pre-commit/main.svg?logo=pre-commit)](https://results.pre-commit.ci/latest/github/tenedev/pre-commit/main)
+[![GitHub Release](https://img.shields.io/github/v/release/tenedev/pre-commit)](https://github.com/tenedev/pre-commit/releases)
 
 ## Includes
 
@@ -21,7 +22,7 @@
 
    ```yml
    repos:
-     - repo: https://github.com/teneplaysofficial/pre-commit
+     - repo: https://github.com/tenedev/pre-commit
        rev: v1.0.0
        hooks:
          - id: prettier
