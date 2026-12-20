@@ -14,13 +14,16 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2
+          fetch-depth: 0
+
       - name: Install jq
         run: sudo apt-get update && sudo apt-get install -y jq
+
       - name: Detect dependency changes
         id: deps
         run: |
@@ -59,7 +62,7 @@ jobs:
             esac
           done
 
-          echo "highest=$highest" >> $GITHUB_OUTPUT
+          echo "highest=$highest" >> "$GITHUB_OUTPUT"
 
       - name: Stop if no changes
         if: steps.deps.outputs.highest == ''
@@ -86,7 +89,7 @@ jobs:
           jq ".version = \"$next\"" package.json > package.tmp.json
           mv package.tmp.json package.json
 
-          echo "next=$next" >> $GITHUB_OUTPUT
+          echo "next=$next" >> "$GITHUB_OUTPUT"
 
       - name: Commit version bump
         if: steps.deps.outputs.highest != ''
@@ -103,9 +106,48 @@ jobs:
           git tag v${{ steps.bump.outputs.next }}
           git push origin v${{ steps.bump.outputs.next }}
 
+      - name: Generate release notes
+        if: steps.deps.outputs.highest != ''
+        id: notes
+        run: |
+          RELEASE_TAG="v${{ steps.bump.outputs.next }}"
+          RELEASE_COMMIT="HEAD^"
+          REPO_URL="https://github.com/${{ github.repository }}"
+
+          PREV_TAG=$(
+            git tag --merged "$RELEASE_COMMIT" --sort=-version:refname \
+              | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+              | grep -v "^${RELEASE_TAG}$" \
+              | head -n 1 \
+              || true
+          )
+
+          {
+            echo "body<<EOF"
+            echo "## Changes"
+            echo
+
+            if [ -n "$PREV_TAG" ]; then
+              git log "${PREV_TAG}..${RELEASE_COMMIT}" --no-merges --pretty=format:"- %s ([%h](${REPO_URL}/commit/%H))"
+            else
+              git log "$RELEASE_COMMIT" --no-merges --pretty=format:"- %s ([%h](${REPO_URL}/commit/%H))"
+            fi
+
+            echo
+            echo
+
+            if [ -n "$PREV_TAG" ]; then
+              echo "**Full Changelog:** ${REPO_URL}/compare/${PREV_TAG}...${RELEASE_TAG}"
+            else
+              echo "**Full Changelog:** ${REPO_URL}/commits/${RELEASE_TAG}"
+            fi
+
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Create GitHub Release
         if: steps.deps.outputs.highest != ''
         uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: v${{ steps.bump.outputs.next }}
-          generate_release_notes: true
+          body: ${{ steps.notes.outputs.body }}
